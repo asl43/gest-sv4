@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema PMAM - Gestão de Relatórios</title>
+
+<style>
+    :root {
+        --cor-principal: #004d40; /* Verde Escuro da PM */
+        --cor-secundaria: #00897b; /* Verde Claro */
+        --cor-fundo: #f4f7fc;
+        --cor-borda: #e0e0e0;
+        --cor-sombra: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: var(--cor-fundo);
+        margin: 0;
+        padding: 0;
+        line-height: 1.6;
+    }
+
+    h1 {
+        text-align: center;
+        color: var(--cor-principal);
+        padding: 20px 0;
+        margin: 0;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 20px auto;
+        padding: 0 15px;
+    }
+
+    /* Tabs (Abas) */
+    .tabs { 
+        display: flex; 
+        cursor: pointer; 
+        border-bottom: 3px solid var(--cor-principal);
+        margin-bottom: 20px;
+    }
+    .tab { 
+        padding: 12px 25px; 
+        background: var(--cor-fundo); 
+        color: var(--cor-principal);
+        border: 1px solid var(--cor-borda);
+        border-bottom: none;
+        border-radius: 8px 8px 0 0; 
+        transition: background 0.3s, color 0.3s;
+        margin-right: 5px;
+    }
+    .tab:hover {
+        background: #e0e0e0;
+    }
+    .tab.active { 
+        background: var(--cor-principal); 
+        color: white; 
+        font-weight: bold; 
+        border-color: var(--cor-principal);
+        border-bottom: 3px solid var(--cor-principal);
+        transform: translateY(3px);
+    }
+    .tab:not(.active) {
+        margin-bottom: 3px;
+    }
+
+    /* Conteúdo da Aba */
+    .content { 
+        display: none; 
+        background: white; 
+        padding: 25px; 
+        border-radius: 0 8px 8px 8px; 
+        box-shadow: var(--cor-sombra);
+    }
+    .content.active { 
+        display: block; 
+    }
+    
+    /* Área de Input e Botão */
+    textarea { 
+        width: 100%; 
+        height: 150px; 
+        padding: 10px; 
+        margin-bottom: 15px;
+        border: 1px solid #ccc; 
+        border-radius: 5px;
+        box-sizing: border-box;
+        resize: vertical;
+    }
+    .input-actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    .input-actions button {
+        flex-grow: 1;
+        margin-right: 0;
+    }
+
+    button { 
+        padding: 10px 20px; 
+        background-color: var(--cor-secundaria);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    button:hover {
+        background-color: #00695c;
+    }
+    .clear-button {
+        background-color: #7f8c8d; /* Cinza para Limpar */
+    }
+    .clear-button:hover {
+        background-color: #5d6d7e;
+    }
+    
+    /* Gerenciamento da Base */
+    .base-manager {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #f0f0f0;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+    }
+    .base-manager input {
+        width: 100%;
+        padding: 8px;
+        margin-bottom: 10px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+    }
+    .manager-actions {
+        display: flex;
+        gap: 10px;
+    }
+    .manager-actions button {
+        flex-grow: 1;
+        padding: 8px 15px;
+        font-size: 0.9em;
+        margin-right: 0;
+    }
+    .add-button { background-color: #27ae60; }
+    .add-button:hover { background-color: #2ecc71; }
+    .remove-button { background-color: #c0392b; }
+    .remove-button:hover { background-color: #e74c3c; }
+
+
+    /* Botões de Exportação */
+    .export-buttons {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--cor-borda);
+    }
+    .export-buttons h3 {
+        margin-top: 0;
+        color: var(--cor-principal);
+        font-size: 1.1em;
+    }
+    .export-buttons button {
+        background-color: #f39c12; /* Laranja para exportação */
+        margin-bottom: 10px;
+        margin-right: 10px;
+        flex-grow: 0;
+    }
+    .export-buttons button:hover {
+        background-color: #e67e22;
+    }
+    /* Área de Resultado da Exportação */
+    #exportResultContainer {
+        margin-top: 15px;
+        padding-top: 10px;
+        border-top: 1px solid #ccc;
+    }
+    #exportResultTextarea {
+        width: 100%;
+        height: 150px;
+        padding: 10px;
+        box-sizing: border-box;
+        border: 1px dashed #f39c12;
+        background-color: #fffaf0;
+        font-family: monospace;
+        resize: vertical;
+    }
+
+    /* Contadores de Status */
+    .status-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--cor-borda);
+    }
+    .status-card {
+        padding: 10px 15px;
+        border-radius: 5px;
+        text-align: center;
+        flex-grow: 1;
+        min-width: 120px;
+        background-color: #eee;
+    }
+    .status-card h4 {
+        margin: 0 0 5px 0;
+        font-size: 0.8em;
+        color: #555;
+    }
+    .status-card .count {
+        font-size: 1.4em;
+        font-weight: bold;
+        color: var(--cor-principal);
+    }
+    .status-card.nao-enviado { background-color: #fcebeb; border: 1px solid #e57373; }
+    .status-card.nao-enviado .count { color: #d32f2f; }
+    .status-card.duplicado { background-color: #fff8e1; border: 1px solid #ffb300; }
+    .status-card.duplicado .count { color: #f9a825; }
+    .status-card.enviado { background-color: #e8f5e9; border: 1px solid #66bb6a; }
+    .status-card.enviado .count { color: #43a047; }
+    .status-card.nao-reconhecido { background-color: #e3e3ff; border: 1px solid #6c757d; }
+    .status-card.nao-reconhecido .count { color: #343a40; }
+
+
+    /* Tabela Responsiva */
+    .table-container {
+        margin-top: 20px;
+        overflow-x: auto; 
+    }
+
+    table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        min-width: 500px; 
+    }
+    th, td { 
+        border: 1px solid var(--cor-borda); 
+        padding: 10px; 
+        text-align: left; 
+    }
+    th { 
+        background: var(--cor-principal);
+        color: white; 
+        font-weight: bold;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        text-transform: uppercase;
+        font-size: 0.9em;
+    }
+
+    /* Coluna de Produtividade e Símbolos */
+    .prod { 
+        text-align: center;
+        background-color: #f9f9f9;
+        font-weight: 500;
+        min-width: 80px;
+    }
+    .simbolo {
+        text-align: center;
+        font-weight: bold;
+        color: var(--cor-secundaria);
+    }
+
+    /* Linhas para Não Reconhecidos */
+    .tabela-extra {
+        margin-top: 30px;
+    }
+    .tabela-extra tr {
+        background-color: #f8f9fa;
+    }
+    .tabela-extra th {
+        background-color: #6c757d;
+        color: white;
+    }
+</style>
+</head>
+<body>
+
+<h1>Sistema PMAM - Gestão de Relatórios</h1>
+
+<div class="container">
+    <div class="tabs">
+        <div class="tab active" onclick="openTab('unidades'); processUnidades();">UNIDADES PMAM</div>
+        <div class="tab" onclick="openTab('municipios'); processMunicipios();">MUNICÍPIOS DO AM</div>
+    </div>
+
+    <div id="unidades" class="content active">
+        
+        <div class="base-manager">
+            <h4>Gerenciar Lista Base de Unidades</h4>
+            <input type="text" id="unidadeGerenciarInput" placeholder="Digite a unidade para adicionar ou remover (Ex: NOVO BATALHÃO)">
+            <div class="manager-actions">
+                <button class="add-button" onclick="gerenciarBase('unidades', 'adicionar')">Adicionar</button>
+                <button class="remove-button" onclick="gerenciarBase('unidades', 'remover')">Remover</button>
+            </div>
+            <small>Total de Unidades na Base: <span id="unidadesBaseCount">0</span></small>
+        </div>
+        
+        <hr style="margin: 20px 0;">
+        
+        <h2>Processar Unidades Enviadas</h2>
+        <textarea id="unidadesInput" placeholder="ATENÇÃO: Digite ou cole a lista. Use quebra de linha, vírgulas (,) ou espaços para separar os itens.&#10;Ex: 6 CICOM, CPA NORTE (SEDE), GIP"></textarea>
+        
+        <div class="input-actions">
+            <button onclick="processUnidades()">Processar Lista de Unidades</button>
+            <button class="clear-button" onclick="limparLista('unidades')">Limpar Lista</button>
+        </div>
+        
+        <div class="status-summary" id="unidadesStatus">
+            <div class="status-card"><h4>Total Base</h4><span class="count" id="unidadesTotalBase">0</span></div>
+            <div class="status-card enviado"><h4>Enviadas</h4><span class="count" id="unidadesTotalEnviadas">0</span></div>
+            <div class="status-card nao-enviado"><h4>Não Montadas</h4><span class="count" id="unidadesTotalNaoEnviadas">0</span></div>
+            <div class="status-card duplicado"><h4>Duplicadas</h4><span class="count" id="unidadesTotalDuplicadas">0</span></div>
+            <div class="status-card nao-reconhecido"><h4>Não Reconhecidas</h4><span class="count" id="unidadesTotalNaoReconhecidas">0</span></div>
+        </div>
+
+        <div class="table-container">
+            <table id="unidadesTable">
+                <thead>
+                    <tr>
+                        <th>Unidade</th>
+                        <th class="simbolo">Não Montada</th>
+                        <th class="simbolo">Duplicada</th>
+                        <th class="prod">Produtividade</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot>
+                    <tr id="unidadesTotalRow">
+                        <td colspan="3">Total Geral de Produtividade:</td>
+                        <td id="unidadesTotal" class="prod">0</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="table-container tabela-extra">
+             <table id="unidadesNaoReconhecidasTable">
+                <thead>
+                    <tr>
+                        <th>Não Reconhecido (Digitado)</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="export-buttons">
+            <h3>Exportar Lista de Unidades (Base Completa)</h3>
+            <button onclick="exportarTabela('unidades', 'min', false, 'unidadesExportResult')">Minúsculo (Coluna)</button>
+            <button onclick="exportarTabela('unidades', 'mai', false, 'unidadesExportResult')">MAIÚSCULO (Coluna)</button>
+            <button onclick="exportarTabela('unidades', 'cap', false, 'unidadesExportResult')">Capitalizado (Coluna)</button>
+            <br>
+            <button onclick="exportarTabela('unidades', 'min', true, 'unidadesExportResult')">Minúsculo (Lado a Lado)</button>
+            <button onclick="exportarTabela('unidades', 'mai', true, 'unidadesExportResult')">MAIÚSCULO (Lado a Lado)</button>
+            <button onclick="exportarTabela('unidades', 'cap', true, 'unidadesExportResult')">Capitalizado (Lado a Lado)</button>
+            
+            <div id="exportResultContainer">
+                <h4>Resultado da Exportação (Pronto para Copiar)</h4>
+                <textarea id="unidadesExportResult" readonly placeholder="O texto exportado aparecerá aqui."></textarea>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="municipios" class="content">
+        
+        <div class="base-manager">
+            <h4>Gerenciar Lista Base de Municípios</h4>
+            <input type="text" id="municipioGerenciarInput" placeholder="Digite o município para adicionar ou remover (Ex: NOVO MUNICÍPIO)">
+            <div class="manager-actions">
+                <button class="add-button" onclick="gerenciarBase('municipios', 'adicionar')">Adicionar</button>
+                <button class="remove-button" onclick="gerenciarBase('municipios', 'remover')">Remover</button>
+            </div>
+            <small>Total de Municípios na Base: <span id="municipiosBaseCount">0</span></small>
+        </div>
+        
+        <hr style="margin: 20px 0;">
+
+        <h2>Processar Municípios Enviados</h2>
+        <textarea id="municipiosInput" placeholder="ATENÇÃO: Digite ou cole a lista. Use quebra de linha, vírgulas (,) ou espaços para separar os itens.&#10;Ex: Manaus, Itacoatiara, Anamã"></textarea>
+        
+        <div class="input-actions">
+            <button onclick="processMunicipios()">Processar Lista de Municípios</button>
+            <button class="clear-button" onclick="limparLista('municipios')">Limpar Lista</button>
+        </div>
+
+        <div class="status-summary" id="municipiosStatus">
+            <div class="status-card"><h4>Total Base (62)</h4><span class="count" id="municipiosTotalBase">62</span></div>
+            <div class="status-card enviado"><h4>Enviados</h4><span class="count" id="municipiosTotalEnviadas">0</span></div>
+            <div class="status-card nao-enviado"><h4>Não Enviados</h4><span class="count" id="municipiosTotalNaoEnviadas">62</span></div>
+            <div class="status-card duplicado"><h4>Duplicadas</h4><span class="count" id="municipiosTotalDuplicadas">0</span></div>
+            <div class="status-card nao-reconhecido"><h4>Não Reconhecidos</h4><span class="count" id="municipiosTotalNaoReconhecidas">0</span></div>
+        </div>
+
+        <div class="table-container">
+            <table id="municipiosTable">
+                <thead>
+                    <tr>
+                        <th>Município</th>
+                        <th class="simbolo">Não Enviado</th>
+                        <th class="simbolo">Duplicada</th>
+                        <th class="prod">Produtividade</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot>
+                    <tr id="municipiosTotalRow">
+                        <td colspan="3">Total Geral de Produtividade:</td>
+                        <td id="municipiosTotal" class="prod">0</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        
+        <div class="table-container tabela-extra">
+             <table id="municipiosNaoReconhecidasTable">
+                <thead>
+                    <tr>
+                        <th>Não Reconhecido (Digitado)</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="export-buttons">
+            <h3>Exportar Lista de Municípios (Base Completa)</h3>
+            <button onclick="exportarTabela('municipios', 'min', false, 'municipiosExportResult')">Minúsculo (Coluna)</button>
+            <button onclick="exportarTabela('municipios', 'mai', false, 'municipiosExportResult')">MAIÚSCULO (Coluna)</button>
+            <button onclick="exportarTabela('municipios', 'cap', false, 'municipiosExportResult')">Capitalizado (Coluna)</button>
+            <br>
+            <button onclick="exportarTabela('municipios', 'min', true, 'municipiosExportResult')">Minúsculo (Lado a Lado)</button>
+            <button onclick="exportarTabela('municipios', 'mai', true, 'municipiosExportResult')">MAIÚSCULO (Lado a Lado)</button>
+            <button onclick="exportarTabela('municipios', 'cap', true, 'municipiosExportResult')">Capitalizado (Lado a Lado)</button>
+            
+            <div id="exportResultContainer">
+                <h4>Resultado da Exportação (Pronto para Copiar)</h4>
+                <textarea id="municipiosExportResult" readonly placeholder="O texto exportado aparecerá aqui."></textarea>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// -----------------------------------------------------------------------
+// BASES DE DADOS (AGORA VARIÁVEIS, NÃO CONSTANTES)
+// -----------------------------------------------------------------------
+
+let baseUnidades = [
+    "CPA NORTE (SEDE)", "6 CICOM", "13 CICOM", "15 CICOM", "18 CICOM", "26 CICOM", "27 CICOM",
+    "CPA SUL (SEDE)", "1 CICOM", "2 CICOM", "3 CICOM", "7 CICOM", "24 CICOM",
+    "CPA LESTE ( SEDE)", "4 CICOM", "9 CICOM", "11 CICOM", "14 CICOM", "25 CICOM", "28 CICOM", "29 CICOM", "30 CICOM",
+    "CPA OESTE (SEDE)", "5 CICOM", "8 CICOM", "19 CICOM", "20 CICOM", "21 CICOM",
+    "CPA C. SUL/C. OESTE (SEDE)", "10 CICOM", "16 CICOM", "17 CICOM", "12 CICOM", "22 CICOM", "23 CICOM",
+    "FT", "BPTRAN", "CPTUR", "CICLO", "RMP", "ROCAM", "CHOQUE", "COE", "CIPCÃES", "MARTE",
+    "RPMON", "GRAER", "GIP", "BPAMB", "CECOPOM", "BPG", "NPPM"
+].map(u => u.trim().toUpperCase()); 
+
+let baseMunicipios = [
+  "Alvarães", "Amaturá", "Anamã", "Anori", "Apuí", "Atalaia do Norte", "Autazes", "Barcelos",
+  "Barreirinha", "Benjamin Constant", "Beruri", "Boa Vista do Ramos", "Boca do Acre", "Borba",
+  "Caapiranga", "Canutama", "Carauari", "Careiro", "Careiro da Várzea", "Coari", "Codajás",
+  "Eirunepé", "Envira", "Fonte Boa", "Guajará", "Humaitá", "Ipixuna", "Iranduba",
+  "Itacoatiara", "Itamarati", "Itapiranga", "Japurá", "Juruá", "Jutaí", "Lábrea",
+  "Manacapuru", "Manaquiri", "Manaus", "Manicoré", "Maraã", "Maués", "Nhamundá",
+  "Nova Olinda do Norte", "Novo Airão", "Novo Aripuanã", "Parintins", "Pauini", "Presidente Figueiredo",
+  "Rio Preto da Eva", "Santa Isabel do Rio Negro", "Santo Antônio do Içá", "São Gabriel da Cachoeira",
+  "São Paulo de Olivença", "São Sebastião do Uatumã", "Silves", "Tabatinga", "Tapauá", "Tefé",
+  "Tonantins", "Uarini", "Urucará", "Urucurituba"
+].map(m => m.trim().toUpperCase());
+
+// Função para atualizar os Sets (mapas) sempre que as bases mudam
+function updateBaseSets() {
+    window.baseUnidadesMap = new Set(baseUnidades);
+    window.baseMunicipiosMap = new Set(baseMunicipios);
+}
+
+// ----------------------------------------------------
+// FUNÇÕES AUXILIARES
+// ----------------------------------------------------
+
+function openTab(tabName){
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+    document.querySelector(`[onclick*="openTab('${tabName}')"]`).classList.add('active');
+    document.getElementById(tabName).classList.add('active');
+    
+    // Zera o resultado da exportação ao trocar de aba
+    if (tabName === 'unidades') document.getElementById('municipiosExportResult').value = '';
+    if (tabName === 'municipios') document.getElementById('unidadesExportResult').value = '';
+}
+
+function calcularTotal(tabelaId, totalId) {
+    let total = 0;
+    const produtividadeCells = document.querySelectorAll(`#${tabelaId} tbody .prod`);
+    produtividadeCells.forEach(cell => {
+        const valor = parseFloat(cell.textContent.replace(',', '.')) || 0;
+        total += valor;
+    });
+    document.getElementById(totalId).textContent = total.toLocaleString('pt-BR');
+}
+
+function adicionarListenerProdutividade(tabelaId, totalId) {
+    const cells = document.querySelectorAll(`#${tabelaId} tbody .prod`);
+    cells.forEach(cell => {
+        cell.addEventListener('input', () => calcularTotal(tabelaId, totalId));
+    });
+}
+
+function updateStatusSummary(idPrefix, totalBase, totalNaoEnviados, totalDuplicadas, totalNaoReconhecidas) {
+    const totalEnviados = totalBase - totalNaoEnviados; 
+
+    document.getElementById(`${idPrefix}TotalBase`).textContent = totalBase;
+    document.getElementById(`${idPrefix}TotalEnviadas`).textContent = totalEnviados;
+    document.getElementById(`${idPrefix}TotalNaoEnviadas`).textContent = totalNaoEnviados;
+    document.getElementById(`${idPrefix}TotalDuplicadas`).textContent = totalDuplicadas;
+    document.getElementById(`${idPrefix}TotalNaoReconhecidas`).textContent = totalNaoReconhecidas;
+    
+    // Atualiza o contador de total da base no gerenciador
+    document.getElementById(`${idPrefix}BaseCount`).textContent = totalBase;
+}
+
+function limparLista(tipo) {
+    if (tipo === 'unidades') {
+        document.getElementById('unidadesInput').value = '';
+        document.getElementById('unidadesExportResult').value = '';
+        processUnidades();
+    } else if (tipo === 'municipios') {
+        document.getElementById('municipiosInput').value = '';
+        document.getElementById('municipiosExportResult').value = '';
+        processMunicipios();
+    }
+}
+
+/** * NOVA FUNÇÃO: Adiciona ou remove itens da base de referência
+ */
+function gerenciarBase(tipo, acao) {
+    const inputId = tipo === 'unidades' ? 'unidadeGerenciarInput' : 'municipioGerenciarInput';
+    const itemRaw = document.getElementById(inputId).value.trim();
+    if (!itemRaw) return alert("Por favor, digite o item para gerenciar.");
+
+    const itemUpper = itemRaw.toUpperCase();
+    let base = tipo === 'unidades' ? baseUnidades : baseMunicipios;
+    let baseMap = tipo === 'unidades' ? window.baseUnidadesMap : window.baseMunicipiosMap;
+
+    if (acao === 'adicionar') {
+        if (!baseMap.has(itemUpper)) {
+            base.push(itemUpper);
+            base.sort(); // Mantém a lista ordenada
+            updateBaseSets();
+            alert(`"${itemRaw}" adicionado à base de ${tipo.toUpperCase()}.`);
+        } else {
+            alert(`"${itemRaw}" já existe na base de ${tipo.toUpperCase()}.`);
+        }
+    } else if (acao === 'remover') {
+        const index = base.indexOf(itemUpper);
+        if (index > -1) {
+            base.splice(index, 1);
+            updateBaseSets();
+            alert(`"${itemRaw}" removido da base de ${tipo.toUpperCase()}.`);
+        } else {
+            alert(`"${itemRaw}" não foi encontrado na base de ${tipo.toUpperCase()}.`);
+        }
+    }
+    
+    // Limpa o campo de gerenciamento
+    document.getElementById(inputId).value = '';
+
+    // Reprocessa a lista principal para refletir a mudança
+    if (tipo === 'unidades') processUnidades();
+    if (tipo === 'municipios') processMunicipios();
+}
+
+// ----------------------------------------------------
+// FUNÇÃO DE EXPORTAÇÃO (MODIFICADA PARA EXIBIR NA TELA)
+// ----------------------------------------------------
+
+/** Converte o nome para o formato desejado. */
+function formatName(name, format) {
+    switch (format) {
+        case 'min':
+            return name.toLowerCase();
+        case 'mai':
+            return name; 
+        case 'cap':
+            return name.toLowerCase().split(' ').map(word => {
+                if ((word.length <= 3) && (word !== name.toLowerCase().split(' ')[0]) && !/\d/.test(word)) {
+                    return word;
+                }
+                return word.charAt(0).toUpperCase() + word.slice(1);
+            }).join(' ');
+        default:
+            return name;
+    }
+}
+
+/** * Exporta a lista completa (base) para uma textarea na tela.
+ * @param {string} tipo - 'unidades' ou 'municipios'.
+ * @param {string} format - 'min', 'mai', ou 'cap'.
+ * @param {boolean} ladoALado - Se TRUE, separa por vírgula; se FALSE, usa quebra de linha.
+ * @param {string} resultElementId - ID da textarea onde o resultado será exibido.
+ */
+function exportarTabela(tipo, format, ladoALado = false, resultElementId) {
+    const base = tipo === 'unidades' ? baseUnidades : baseMunicipios;
+    const separator = ladoALado ? ', ' : '\n';
+
+    const dataArray = base.map(name => formatName(name, format));
+    const content = dataArray.join(separator);
+
+    // Exibe o conteúdo na textarea
+    document.getElementById(resultElementId).value = content;
+    document.getElementById(resultElementId).focus();
+    document.getElementById(resultElementId).select(); // Seleciona o texto para cópia fácil
+}
+
+// ----------------------------------------------------
+// FUNÇÕES DE PROCESSAMENTO
+// ----------------------------------------------------
+
+/**
+ * Processa a entrada de texto do usuário, separando por quebra de linha,
+ * vírgula e múltiplos espaços.
+ */
+function parseInput(inputRaw) {
+    return inputRaw
+        .replace(/\n/g, ' ')
+        .replace(/,/g, ' ')
+        .split(/\s+/) 
+        .map(u => u.trim().toUpperCase())
+        .filter(u => u);
+}
+
+
+function processUnidades(){
+    const inputRaw = document.getElementById('unidadesInput').value;
+    const input = parseInput(inputRaw);
+
+    const baseMap = window.baseUnidadesMap;
+    const baseList = baseUnidades;
+    const counts = {};
+    const naoReconhecidos = [];
+    let totalDuplicadas = 0;
+    
+    // 1. Contagem de ocorrências e separação de não reconhecidos
+    input.forEach(u => {
+        if (baseMap.has(u)) { 
+            counts[u] = (counts[u] || 0) + 1;
+        } else {
+            if (u && !naoReconhecidos.includes(u)) {
+                naoReconhecidos.push(u);
+            }
+        }
+    });
+
+    // 2. Soma total de duplicatas (ocorrências > 1)
+    Object.keys(counts).forEach(key => {
+        if (counts[key] > 1) {
+            totalDuplicadas += (counts[key] - 1);
+        }
+    });
+
+    const tbody = document.querySelector('#unidadesTable tbody');
+    tbody.innerHTML = '';
+    
+    let naoEnviadasCount = 0;
+
+    // 3. Geração da Tabela principal (Base vs. Entrada)
+    baseList.forEach(u => {
+        const enviado = counts[u] > 0;
+        
+        const naoMontada = enviado ? '' : '✔';
+        if (!enviado) {
+            naoEnviadasCount++;
+        }
+
+        const duplicada = counts[u] > 1 ? '✔' : ''; 
+
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${u}</td>
+                         <td class="simbolo">${naoMontada}</td>
+                         <td class="simbolo">${duplicada}</td>
+                         <td contenteditable="true" class="prod"></td>`;
+        tbody.appendChild(row);
+    });
+    
+    // 4. Geração da Tabela de Não Reconhecidos
+    const naoReconhecidosTbody = document.querySelector('#unidadesNaoReconhecidasTable tbody');
+    naoReconhecidosTbody.innerHTML = '';
+
+    naoReconhecidos.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${item}</td>`;
+        naoReconhecidosTbody.appendChild(row);
+    });
+    
+    // 5. Atualização do Sumário
+    updateStatusSummary('unidades', baseList.length, naoEnviadasCount, totalDuplicadas, naoReconhecidos.length);
+    adicionarListenerProdutividade('unidadesTable', 'unidadesTotal');
+    calcularTotal('unidadesTable', 'unidadesTotal');
+}
+
+function processMunicipios(){
+    const inputRaw = document.getElementById('municipiosInput').value;
+    const input = parseInput(inputRaw);
+        
+    const baseMap = window.baseMunicipiosMap;
+    const baseList = baseMunicipios;
+    const counts = {};
+    const naoReconhecidos = [];
+    let totalDuplicadas = 0;
+    
+    // 1. Contagem de ocorrências e separação de não reconhecidos
+    input.forEach(m => {
+        if (baseMap.has(m)) { 
+            counts[m] = (counts[m] || 0) + 1;
+        } else {
+            if (m && !naoReconhecidos.includes(m)) {
+                naoReconhecidos.push(m);
+            }
+        }
+    });
+
+    // 2. Soma total de duplicatas (ocorrências > 1)
+    Object.keys(counts).forEach(key => {
+        if (counts[key] > 1) {
+            totalDuplicadas += (counts[key] - 1);
+        }
+    });
+
+    const tbody = document.querySelector('#municipiosTable tbody');
+    tbody.innerHTML = '';
+    
+    let naoEnviadosCount = 0;
+
+    // 3. Geração da Tabela principal (Base vs. Entrada)
+    baseList.forEach(m => {
+        const enviado = counts[m] > 0;
+        
+        const naoEnviado = enviado ? '' : '✔';
+        if (!enviado) {
+            naoEnviadosCount++;
+        }
+
+        const duplicada = counts[m] > 1 ? '✔' : ''; 
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${m}</td> 
+                         <td class="simbolo">${naoEnviado}</td>
+                         <td class="simbolo">${duplicada}</td>
+                         <td contenteditable="true" class="prod"></td>`;
+        tbody.appendChild(row);
+    });
+    
+    // 4. Geração da Tabela de Não Reconhecidos
+    const naoReconhecidosTbody = document.querySelector('#municipiosNaoReconhecidasTable tbody');
+    naoReconhecidosTbody.innerHTML = '';
+
+    naoReconhecidos.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${item}</td>`;
+        naoReconhecidosTbody.appendChild(row);
+    });
+    
+    // 5. Atualização do Sumário
+    updateStatusSummary('municipios', baseList.length, naoEnviadosCount, totalDuplicadas, naoReconhecidos.length);
+    adicionarListenerProdutividade('municipiosTable', 'municipiosTotal');
+    calcularTotal('municipiosTable', 'municipiosTotal');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // 0. Cria os Sets de busca (mapas)
+    updateBaseSets();
+
+    // 1. Inicializa a primeira aba e processa a lista (limpa)
+    openTab('unidades');
+    processUnidades();
+    
+    // 2. Inicializa os totais dos painéis de status da segunda aba
+    updateStatusSummary('municipios', baseMunicipios.length, baseMunicipios.length, 0, 0);
+});
+</script>
+
+</body>
+</html>
